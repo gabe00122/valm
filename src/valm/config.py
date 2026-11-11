@@ -1,6 +1,7 @@
 import random
 from typing import Literal
 
+from valm.env.wordle import WordleEnvConfig
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
@@ -10,12 +11,6 @@ class ArithmeticEnvConfig(BaseModel):
     name: Literal["arithmetic"] = "arithmetic"
     max_x: int
     max_y: int
-
-
-class WordleEnvConfig(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-    name: Literal["wordle"] = "wordle"
-    max_guesses: int
 
 
 type EnvConfig = ArithmeticEnvConfig | WordleEnvConfig
