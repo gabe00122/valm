@@ -8,14 +8,17 @@ def make_env(settings: EnvConfig, num_agents: int, group_size: int, seed: int) -
     match settings.name:
         case "arithmetic":
             game_cls = ArithmeticGame
+            max_turns = ArithmeticGame.MAX_TURNS
             new_game = lambda: ArithmeticGame(settings)
         case "wordle":
             game_cls = WordleGame
+            # one turn per guess; the limit comes from the config
+            max_turns = settings.max_guesses
             new_game = lambda: WordleGame(settings)
 
     return TextEnv(
         new_game,
-        game_cls.MAX_TURNS,
+        max_turns,
         game_cls.INSTRUCTIONS,
         num_agents,
         group_size,
