@@ -10,7 +10,7 @@ from jax import numpy as jnp
 from valm.buffer import UpdateBatch, array_chunks
 from valm.config import PPOLossConfig
 from valm.model.qwen3 import Qwen3
-from valm.update_step.util import summery_stats
+from valm.update_step.util import prompt_ssl_loss, summery_stats
 
 
 def calculate_advantages(
@@ -143,10 +143,15 @@ def loss_fn(
         )
         clip_fraction = jnp.mean(clipped_tokens, where=policy_mask)
 
+        ssl_loss, ssl_per_token, _ = prompt_ssl_loss(
+            log_prob, rollout.policy_mask, bounds_mask
+        )
+
         summery_metrics = {
             **summery_metrics,
             "actor_loss": summery_stats(actor_loss, where=policy_mask),
             "clip_fraction": clip_fraction,
+            "prompt_ssl_loss": ssl_loss,
         }
         token_metrics = {
             **token_metrics,
@@ -154,6 +159,13 @@ def loss_fn(
             "actor_loss": actor_loss,
         }
         loss = loss + actor_loss.mean(where=policy_mask)
+
+        if config.prompt_ssl_coef > 0.0:
+            loss = loss + config.prompt_ssl_coef * ssl_loss
+            token_metrics = {
+                **token_metrics,
+                "prompt_ssl_loss": ssl_per_token,
+            }
 
     return loss, (summery_metrics, token_metrics, rng_key)
 

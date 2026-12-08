@@ -122,6 +122,7 @@ class GRPOLossConfig(BaseModel):
     pg_clip_high: float
     pg_clip_low: float
     entropy_coef: float | None = None
+    prompt_ssl_coef: float = Field(default=0.0, ge=0.0)
 
 
 class PPOLossConfig(BaseModel):
@@ -136,6 +137,7 @@ class PPOLossConfig(BaseModel):
     entropy_coef: float | None = None
     is_correction: bool = True
     decoupled_gae: bool = False
+    prompt_ssl_coef: float = Field(default=0.0, ge=0.0)
 
 
 class PolicyNetworkConfig(BaseModel):
